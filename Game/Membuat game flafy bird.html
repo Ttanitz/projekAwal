@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Membuat Game</title>
+    <style>
+        canvas {
+            border: 3px solid #d3d3d3; /*ini membemntuk garis tepi */
+            background-color: rgb(69, 72, 76); /*Untuk mewarnai background game*/
+        }
+    </style>
+</head>
+<body onload="startGame()"> <!--Ini untuk memulai game-->
+    <script>
+
+        var myGamePiece; //variabel komponen game
+        var myObstacles = []; //variabel untuk rintangan
+        var myScore; //variabel untuk poin/score
+        var mySound; //variabel untuk suara ketika menabrak
+        var myMusic; //variabel untuk suara sepanjang game
+        var myBackground; //variable untuk latar belakang
+
+        function startGame(){ //Berfungsi untuk memulai gamenya
+            myGamePiece = new component(30, 30, "senang.png", 10, 120, "image"); //Mewarnai kotak(lebar, tinggi, warna, dan letak x atau y)
+            myGamePiece.gravity = 0.05; //Mengatur gravitasi
+            myScore = new component("20px", "Consolas", "black", 280, 40, "text"); //Mengatur poin (Ukuran, jenis font, warna, dan letak x atau y)
+            myBackground = new component(656, 270, "city.jpeg", 0, 0, "background"); //Mengatur latar belakang
+            myGameArea.start(); //mulai game
+            mySound = new sound("Jump.mp3");//menambahkan suara ketika tertabrak
+            myMusic = new sound("Oke.mp3");//menambahkan suara sepanjang game
+        }
+
+        var myGameArea = { //menyimpan nilai Game area
+            canvas : document.createElement("canvas"),//Berfungsi untuk mengcreate canvas
+            start : function(){ // memulai game
+                this.canvas.width = 480; //ukuran lebar canvas
+                this.canvas.height = 270; //ukuran tinggi canvas
+                this.context = this.canvas.getContext("2d");//menandai canvas 2 dimensi
+                document.body.insertBefore(this.canvas, document.body.childNodes[0]);
+                this.frameNo = 0;
+                this.interval = setInterval(updateGameArea, 20);
+            },
+            stop : function(){ //memberhentikan game saat menabrak rintangan
+                clearInterval(this.interval);
+            },
+            clear : function(){ // digunakan untuk menghapus semua element pada set
+                this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);
+            }
+        }
+
+        function component(width, height, color, x, y, type){ // untuk mengatur(lebar, panjang, , letak x atau y, dan tipenya)
+            this.type = type;
+            if (type == "image" || type == "background"){ 
+                this.image = new Image(); //gambar baru
+                this.image.src = color;
+            }
+            this.type = type;
+            this.width = width;
+            this.height = height;
+            this.speedX = 0;//kecepatan awal = 0 artinya diam
+            this.speedY = 0;//kecepatan awal = 0 artinya diam
+            this.x = x;
+            this.y = y;
+            this.bounce = 0.6;
+            this.gravity = 0.05;//gravitasi awal = 0
+            this.gravitySpeed = 0; //gravitasi awal = 0
+            this.update = function(){ //ctx berfungsi sebagai pensin yang menggambar kotak merah
+                ctx = myGameArea.context;
+                if (this.type == "text"){
+                    ctx.font = this.width + " " + this.height;
+                    ctx.fillStyle = color;
+                    ctx.fillText(this.text, this.x, this.y);
+                } else {
+                    ctx.fillStyle = color;
+                    ctx.fillRect(this.x, this.y, this.width, this.height);
+                }
+                if (this.type == "image" || type == "background"){
+                    ctx.drawImage(this.image, //menggambarkan image
+                    this.x,
+                    this.y,
+                    this.width, this.height);
+                if (type == "background"){
+                    ctx.drawImage(this.image, this.x + this.width, this.y, this.width, this.height); //menggambarkan background
+                }
+                } else {
+                    ctx.fillStyle = color; 
+                    ctx.fillRect(this.x, this.y, this.width, this.height);
+                }
+            }
+            this.newPos = function(){
+                this.gravitySpeed += this.gravity; 
+                this.x +=this.speedX;
+                this.y += this.speedY + this.gravitySpeed;
+                this.hitBottom(); //membuat kotak menyentuh tanah
+            }
+            this.hitBottom = function(){
+                var rockbottom = myGameArea.canvas.height - this.height;
+                if (this.y > rockbottom){
+                    this.y = rockbottom;
+                    this.gravitySpeed = -(this.gravitySpeed * this.bounce); //kecepatan gravitasi awal
+                }
+            }
+            this.crashWith = function(otherobj){ //Jika kita menabrak rintangan game akan berhenti
+                var myleft = this.x;
+                var myright = this.x + (this.width);
+                var mytop = this.y;
+                var mybottom = this.y + (this.height);
+                var otherleft = otherobj.x;
+                var otherright = otherobj.x + (otherobj.width);
+                var othertop = otherobj.y;
+                var otherbottom = otherobj.y + (otherobj.height);
+                var crash = true;
+                if ((mybottom < othertop) || (mytop > otherbottom) || (myright < otherleft) || (myleft > otherright)){
+                    crash = false;
+                }
+                return crash;
+            }
+        }
+        
+
+        function updateGameArea(){ //untuk mengganti seluruh rekaman dalam sumber data
+            var x, height, gap, minHeight, maxHeight, minGap, maxGap;
+            for (i = 0; i < myObstacles.length; i += 1){
+                if (myGamePiece.crashWith(myObstacles[i])){
+                    mySound.play();//memulai suara ketika tertabrak
+                    myMusic.stop(); //menghentikan suara dalam game
+                    myGameArea.stop(); // menghentikam permainan
+                    return;
+                }
+            }
+            myGameArea.clear(); //menghilangkan element dalam set
+            myBackground.speedX = -1; //menggerakkan latar belakang
+            myBackground.newPos();    
+            myBackground.update();
+            myGameArea.frameNo += 1;
+            if (myGameArea.frameNo == 1 || everyinterval(150)){
+                x = myGameArea.canvas.width;
+                minHeight = 20;
+                maxHeight = 200;
+                height = Math.floor(Math.random()*(maxHeight-minHeight+1)+minHeight);
+                minGap = 50;
+                maxGap = 200;
+                gap = Math.floor(Math.random()*(maxGap-minGap+1)+minGap);
+                myObstacles.push(new component(50, height, "rgb(69, 72, 76)", x, 0)); //mengatur rintangan
+                myObstacles.push(new component(50, x - height - gap, "rgb(69, 72, 76)", x, height + gap));//mengatur rintangan
+            }
+            for (i = 0; i < myObstacles.length; i += 1){
+                myObstacles[i].x += -1;
+                myObstacles[i].update();
+            }
+            myScore.text="SCORE: " + myGameArea.frameNo;
+            myScore.update();
+            myGamePiece.newPos();
+            myGamePiece.update();
+            myMusic.play(); //memulai musik sepanjang game
+        }
+
+        function sound(src){ //mengatur suara
+            this.sound = document.createElement("audio");
+            this.sound.src = src;
+            this.sound.setAttribute("preload", "auto");
+            this.sound.setAttribute("controls", "none");
+            this.sound.style.display = "none";
+            document.body.appendChild(this.sound);
+            this.play = function(){
+                this.sound.play();
+            }
+            this.stop = function(){
+                this.sound.pause();
+            }
+        }
+        
+
+        function everyinterval(n){ //memanggil fungsi atau mengeksekusi cuplikan kode, dengan penundaan waktu tetap di antara setiap panggilan.
+            if ((myGameArea.frameNo / n) % 1 == 0){return true;}
+            return false;
+        }
+
+
+        function clearmove(){ //membuat kotak diam
+            myGamePiece.image.src = "senang.png"; //ketika tombol tidak di pencet gambar akan kembali seperti semula
+            myGamePiece.speedX = 0;
+            myGamePiece.speedY = 0;
+        }
+        function accelerate (n){ //untuk mengatur tombol akselerasi
+            myGamePiece.gravity = n;
+        }
+
+
+    </script>
+
+    <button onmousedown="accelerate(-0.4)"onmouseup="accelerate(0.1)">ACCELERATE</button><!--untuk memunculkan dan mengatur-->
+</body> 
+</html>

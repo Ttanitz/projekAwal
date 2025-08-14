@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+
+    <script>
+        //var membuat variable
+        //bisa membuat variable dengan let untuk versi terbaru
+        function tambah(){
+            let angka1 = document.getElementById("angka1").value;
+            let angka2 = document.getElementById("angka2").value;
+
+            let tambah = parseFloat(angka1) + parseFloat(angka2);
+            document.getElementById("demo").innerHTML = tambah;
+
+
+        }
+        function kurang(){
+            let angka1 = document.getElementById("angka1").value;
+            let angka2 = document.getElementById("angka2").value;
+
+            let kurang = parseFloat(angka1) - parseFloat(angka2);
+            document.getElementById("demo").innerHTML = kurang;
+        }
+
+        function kali(){
+            let angka1 = document.getElementById("angka1").value;
+            let angka2 = document.getElementById("angka2").value;
+
+            let kali = parseFloat(angka1) * parseFloat(angka2);
+            document.getElementById("demo").innerHTML = kali;
+        }
+
+        function bagi(){
+            let angka1 = document.getElementById("angka1").value;
+            let angka2 = document.getElementById("angka2").value;
+
+            let bagi = parseFloat(angka1) / parseFloat(angka2);
+            document.getElementById("demo").innerHTML = bagi;
+        }
+    </script>
+
+    <input type="number" id="angka1">
+    <input type="number" id="angka2">
+    <button onclick="tambah()">+ Tambah</button>
+    <button onclick="kurang()">- Kurang</button>
+    <button onclick="kali()">x Kali</button>
+    <button onclick="bagi()">/ Bagi</button>
+
+    <p>
+        <b>Hasil : <span id="demo"></span></b>
+    </p>
+
+</body>
+</html>

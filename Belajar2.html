@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<head>
+    <body>
+        <script>
+            let jawab = prompt("Berikan Damage");
+            let Damage = "";
+            
+            switch(jawab){
+            case "1":
+            Damage = "One zombie down"
+            break;
+
+            case "2":
+            Damage = "Two zombie down"
+            break;
+
+            case "3":
+            Damage = "Three zombie down"
+            break;
+
+            case "4":
+           Damage = "half zombie down"
+            break;
+
+            case "5":
+            Damage = "All zombie down"
+            break;
+            
+            default:
+            alert ("Too weak");
+            }
+            
+            if(Damage === ""){
+            alert("Game over");
+
+            } else {
+            alert("Great! " + Damage);
+            }
+        </script>
+    </body>
+</head>

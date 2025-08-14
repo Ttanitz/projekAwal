@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tugas Percabangan</title>
+</head>
+<body>
+    
+    <script>
+        let member = prompt("Apakah anda memiliki kartu Langganan? (iya/tidak)");
+        let totalBelanja = prompt("Masukan Total Belanja anda");
+
+        if(member== "iya"){
+            if(totalBelanja  >= 500000){
+                alert("Selamat anda Mendapatkan diskon 50rb");
+            }
+            else if(totalBelanja >= 100000){
+                alert("Selamat anda Mendapatkan diskon 15rb");
+            }
+        }
+        else{
+            if(totalBelanja >= 100000) {
+                alert("Selamat anda Mendapat diskon 5rb");
+            } else{
+                alert("Maaf anda tidak Mendapat diskon");
+            }
+        }
+
+        alert("Terima Kasih sudah berbelanja di Toko kami")
+    </script>
+    
+</body>
+</html>
